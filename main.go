@@ -8,10 +8,20 @@ import (
 	"github.com/Mikee01-dev/kasirku-backend/app/service"
 	"github.com/Mikee01-dev/kasirku-backend/config"
 	"github.com/Mikee01-dev/kasirku-backend/database"
+	_ "github.com/Mikee01-dev/kasirku-backend/docs"
 	"github.com/Mikee01-dev/kasirku-backend/route"
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/swagger"
 )
 
+// @title KasirKu API
+// @version 1.0
+// @description API untuk POS dan manajemen inventori KasirKu.
+// @host localhost:3000
+// @BasePath /api/v1
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
 func main() {
 	config.LoadEnv()
 	ctx := context.Background()
@@ -29,7 +39,8 @@ func main() {
 	productRoute := route.NewProductRoute(productService)
 
 	app := fiber.New()
-	
+
+	app.Get("/swagger/*", swagger.HandlerDefault)
 	api := app.Group("/api/v1")
 	productRoute.RegisterRoutes(api)
 
