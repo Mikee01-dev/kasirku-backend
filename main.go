@@ -12,8 +12,17 @@ import (
 	"github.com/Mikee01-dev/kasirku-backend/middleware"
 	"github.com/Mikee01-dev/kasirku-backend/route"
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/swagger"
 )
 
+// @title KasirKu API
+// @version 1.0
+// @description API untuk POS dan manajemen inventori KasirKu.
+// @host localhost:3000
+// @BasePath /api/v1
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
 func main() {
 	config.LoadEnv()
 	ctx := context.Background()
