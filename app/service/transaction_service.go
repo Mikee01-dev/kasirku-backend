@@ -27,31 +27,25 @@ func (s *TransactionService) CreateTransaction(ctx context.Context, transaction 
 		for i := range transaction.Items {
 			item := &transaction.Items[i]
 
-			// 1. Kunci produk (Anti bentrok)
 			product, err := s.repo.LockProduct(ctx, tx, item.ProductID)
 			if err != nil {
 				return err
 			}
 
-			// 2. Cek stok
 			if product.Stock < item.Quantity {
 				return model.ErrInsufficientStock
 			}
 
-			// 3. Hitung subtotal
 			item.Subtotal = int64(product.Price) * int64(item.Quantity)
 			totalAmount += item.Subtotal
 
-			// 4. Kurangi stok
 			if err := s.repo.UpdateStock(ctx, tx, item.ProductID, item.Quantity); err != nil {
 				return err
 			}
 		}
 
-		// 5. Simpan transaksi (Set Total & Status)
 		transaction.TotalAmount = totalAmount
 		
-		// KITA TAMBAHIN INI BIAR STATUS & PAYMENT METHOD NGGAK KOSONG
 		if transaction.Status == "" {
 			transaction.Status = "success"
 		}
@@ -63,7 +57,6 @@ func (s *TransactionService) CreateTransaction(ctx context.Context, transaction 
 			return err
 		}
 
-		// 6. Simpan detail items
 		for i := range transaction.Items {
 			transaction.Items[i].TransactionID = transaction.ID
 		}
@@ -71,6 +64,6 @@ func (s *TransactionService) CreateTransaction(ctx context.Context, transaction 
 			return err
 		}
 
-		return nil // Commit
+		return nil
 	})
 }
