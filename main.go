@@ -13,28 +13,13 @@ import (
 	"github.com/Mikee01-dev/kasirku-backend/route"
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/swagger"
+
+	_ "github.com/Mikee01-dev/kasirku-backend/docs"
 )
 
-// @title KasirKu API
-// @version 1.0
-// @description API untuk POS dan manajemen inventori KasirKu.
-// @host localhost:3000
-// @BasePath /api/v1
-// @securityDefinitions.apikey BearerAuth
-// @in header
-// @name Authorization
 func main() {
 	config.LoadEnv()
 	ctx := context.Background()
-
-	tokenManager, err := service.NewTokenManager(
-		config.GetEnv("JWT_SECRET", ""),
-		durationEnv("JWT_ACCESS_TTL", "15m"),
-		durationEnv("JWT_REFRESH_TTL", "168h"),
-	)
-	if err != nil {
-		log.Fatal("Konfigurasi JWT tidak valid: ", err)
-	}
 
 	dsn := "postgres://" + config.GetEnv("DB_USER", "postgres") + ":" + config.GetEnv("DB_PASSWORD", "") + "@" + config.GetEnv("DB_HOST", "localhost") + ":" + config.GetEnv("DB_PORT", "5432") + "/" + config.GetEnv("DB_NAME", "kasirku_db") + "?sslmode=" + config.GetEnv("DB_SSLMODE", "disable")
 	dbPool, err := database.NewPostgres(ctx, dsn)
@@ -63,15 +48,22 @@ func main() {
 	transactionService := service.NewTransactionService(transactionRepo, txManager)
 
 	productRoute := route.NewProductRoute(productService)
-	authRepo := repository.NewAuthRepository(dbPool)
-	authService := service.NewAuthService(authRepo, tokenManager)
 	authRoute := route.NewAuthRoute(authService)
+	transactionRoute := route.NewTransactionRoute(transactionService)
 
 	app := fiber.New()
 
+	app.Get("/swagger/*", swagger.HandlerDefault)
+
 	api := app.Group("/api/v1")
+
 	authRoute.RegisterRoutes(api)
-	productRoute.RegisterRoutes(api, middleware.Authenticate(tokenManager))
+
+	authMiddleware := middleware.Authenticate(tokenManager)
+
+	productRoute.RegisterRoutes(api, authMiddleware)
+
+	transactionRoute.RegisterRoutes(api, authMiddleware)
 
 	port := config.GetEnv("PORT", "3000")
 	log.Printf("Server berjalan di http://localhost:%s", port)

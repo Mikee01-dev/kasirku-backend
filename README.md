@@ -61,9 +61,9 @@ Setelah Fase 1 (Boilerplate CRUD Product) berhasil diimplementasikan dan di-*mer
 | Fitur | Deskripsi Teknis | Penanggung Jawab |
 | :--- | :--- | :--- |
 | **Authentication & Authorization** | Implementasi JWT (Access & Refresh Token). Password di-hash dengan Bcrypt. Middleware untuk validasi token dan Role-Based Access Control (RBAC). | C (Rafael) |
-| **Transaction (Checkout)** | Endpoint `POST /api/v1/transactions`. Menerapkan Database Transaction (`BEGIN`, `COMMIT`, `ROLLBACK`) dan `SELECT ... FOR UPDATE` untuk mencegah *race condition* stok minus. | A (Michael) |
+| **Transactions (Checkout)** | Proses checkout multi-item yang aman menggunakan **Database Transaction** dan **Row-Level Locking** (`SELECT FOR UPDATE`) untuk mencegah *race condition* stok minus. | A (Michael) |
 | **Reporting & Pagination** | Laporan penjualan dengan *keyset pagination* untuk performa optimal pada data besar. | B (Sovia) |
-| **Standardized Error Handling** | Memusatkan seluruh *error handling* di satu tempat (Error Handler) dengan format JSON yang seragam. | A (Michael) |
+| **Standardized Error Handling** | Memusatkan seluruh *error handling* di satu tempat dengan format JSON seragam (menyembunyikan detail error database dari client). | C (Rafael) |
 | **API Documentation (Swagger)** | Menambahkan anotasi Swagger pada route dan menyajikan Swagger UI. | C (Rafael) |
 
 ### 2. Alur Bisnis Kritis: Checkout (Transaction & Locking)
@@ -80,7 +80,7 @@ Dengan alur ini, 100 request checkout di detik yang sama tidak akan membuat stok
 ### 3. Ringkasan Branch Fase 2
 | Orang | Branch Fase 2 | File Utama |
 | :--- | :--- | :--- |
-| **A (Michael)** | `feat/service-transaction`, `feat/error-handler` | `transaction_service.go`, `helper/error.go` |
+| **A (Michael)** | `feat/service-transaction` | `transaction_service.go`, `transaction_route.go`, `main.go` |
 | **B (Sovia)** | `feat/repository-transaction`, `feat/transaction-manager` | `transaction_repository.go`, `database/tx_manager.go` |
 | **C (Rafael)** | `feat/auth-middleware`, `feat/swagger-route` | `middleware/auth.go`, `docs/swagger.json` |
 
